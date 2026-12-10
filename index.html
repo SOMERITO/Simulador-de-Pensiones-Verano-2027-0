@@ -7,7 +7,7 @@
   <meta name="description" content="Herramienta interna UPC para simular pensiones Verano 2027-0 (Pregrado, Working Student y EPE) y consultar cursos ofertados.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;80&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -234,11 +234,6 @@
                 <select id="categorySelect" class="ios-select" disabled>
                   <option value="">-- Primero selecciona una carrera --</option>
                 </select>
-                <span class="select-chevron" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </span>
               </div>
 
               <p id="categoryErrorMsg" class="field-error hidden">
@@ -459,11 +454,6 @@
                 <select id="courseDeptFilter" class="ios-select compact" aria-label="Filtrar por departamento">
                   <option value="ALL">Todos los departamentos</option>
                 </select>
-                <span class="select-chevron" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </span>
               </div>
             </div>
           </div>
@@ -627,8 +617,6 @@
     </main>
   </div>
 
-  <script src="data/tarifas.js"></script>
-  <script src="data/cursos.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

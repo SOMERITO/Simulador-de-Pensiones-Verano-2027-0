@@ -397,6 +397,8 @@ body {
   background: var(--upc-red-soft);
   padding: 3px 9px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .section-title-sm {
@@ -407,11 +409,13 @@ body {
 
 .modality-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 
 .modality-card {
+  min-width: 0;
+  overflow: hidden;
   border: 1.5px solid var(--border-subtle);
   background: var(--surface-subtle);
   border-radius: var(--radius-md);
@@ -661,35 +665,29 @@ body {
 }
 
 .ios-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
   appearance: none;
   padding-right: 38px;
   cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e929b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+}
+
+.ios-select::-ms-expand {
+  display: none;
 }
 
 .ios-select:disabled {
-  background: #f1f3f7;
+  background-color: #f1f3f7;
   color: var(--text-muted);
   cursor: not-allowed;
 }
 
 .select-wrap {
   position: relative;
-}
-
-.select-chevron {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 18px;
-  height: 18px;
-  color: var(--text-muted);
-  pointer-events: none;
-}
-
-.select-chevron svg {
-  width: 18px;
-  height: 18px;
 }
 
 .clear-input-btn {
@@ -2023,7 +2021,7 @@ mark.hl {
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 860px) {
   .modality-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .bento-form,
   .visual-analytics-grid,
@@ -2050,12 +2048,36 @@ mark.hl {
     padding: 18px 16px 24px;
   }
   .seg-tab {
-    font-size: 0.78rem;
-    padding: 10px 6px;
-    gap: 5px;
+    font-size: 0.73rem;
+    padding: 9px 4px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .tab-badge {
+    font-size: 0.64rem;
+    padding: 1px 5px;
   }
   .seg-tab svg {
     display: none;
+  }
+  .modality-card {
+    padding: 10px 10px;
+    gap: 8px;
+  }
+  .mod-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+  .mod-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+  .mod-text strong {
+    font-size: 0.8rem;
+  }
+  .mod-text small {
+    font-size: 0.66rem;
   }
   .credit-grid {
     grid-template-columns: repeat(6, 1fr);
