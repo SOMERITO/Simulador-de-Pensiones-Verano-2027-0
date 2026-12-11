@@ -1323,9 +1323,7 @@ window.CURSOS_DATA = [
     courseQuery: "",
     coursePeriod: "ALL",
     courseDept: "ALL",
-    courseVisibleLimit: 40,
-    // Personalizado
-    manualBoletas: []
+    courseVisibleLimit: 40
   };
 
   // ==================== ELEMENTOS DOM ====================
@@ -1337,8 +1335,7 @@ window.CURSOS_DATA = [
     navTabs: Array.from(document.querySelectorAll(".seg-tab")),
     views: {
       simulador: document.getElementById("view-simulador"),
-      cursos: document.getElementById("view-cursos"),
-      personalizado: document.getElementById("view-personalizado")
+      cursos: document.getElementById("view-cursos")
     },
 
     modalityCards: Array.from(document.querySelectorAll(".modality-card")),
@@ -1399,30 +1396,7 @@ window.CURSOS_DATA = [
     resetCourseFiltersBtn: document.getElementById("resetCourseFiltersBtn"),
     courseLoadMoreWrap: document.getElementById("courseLoadMoreWrap"),
     loadMoreCoursesBtn: document.getElementById("loadMoreCoursesBtn"),
-    exampleChips: Array.from(document.querySelectorAll(".example-chip")),
-
-    // Personalizado
-    mConcepto: document.getElementById("mConcepto"),
-    mCategoria: document.getElementById("mCategoria"),
-    mCreditos: document.getElementById("mCreditos"),
-    mMatricula: document.getElementById("mMatricula"),
-    mCostoCredito: document.getElementById("mCostoCredito"),
-    mPlantillaB1: document.getElementById("mPlantillaB1"),
-    mNumBoletas: document.getElementById("mNumBoletas"),
-    mDistribucion: document.getElementById("mDistribucion"),
-    mUsarTotalManual: document.getElementById("mUsarTotalManual"),
-    mTotalManual: document.getElementById("mTotalManual"),
-    mGenerarBtn: document.getElementById("mGenerarBtn"),
-    mLimpiarBtn: document.getElementById("mLimpiarBtn"),
-    manualBoletasEditor: document.getElementById("manualBoletasEditor"),
-    mObservaciones: document.getElementById("mObservaciones"),
-    manualResultBox: document.getElementById("manualResultBox"),
-    mDonutBadge: document.getElementById("mDonutBadge"),
-    mDonutSegments: document.getElementById("mDonutSegments"),
-    mDonutCenterValue: document.getElementById("mDonutCenterValue"),
-    mDonutLegend: document.getElementById("mDonutLegend"),
-    mSummaryList: document.getElementById("mSummaryList"),
-    mCopyBtn: document.getElementById("mCopyBtn")
+    exampleChips: Array.from(document.querySelectorAll(".example-chip"))
   };
 
   // ==================== NAVEGACIÓN PRINCIPAL ====================
@@ -1449,9 +1423,7 @@ window.CURSOS_DATA = [
 
     updateHeaderSubtitle();
 
-    if (viewName === "personalizado") {
-      syncSimuladorToPersonalizado();
-    } else if (viewName === "cursos") {
+    if (viewName === "cursos") {
       setTimeout(() => els.courseSearchInput && els.courseSearchInput.focus(), 80);
     }
   }
@@ -1460,9 +1432,6 @@ window.CURSOS_DATA = [
     if (state.view === "cursos") {
       els.appTitle.textContent = "Buscador de Cursos";
       els.appSubtitle.textContent = "Oferta académica Verano 2027-0 · Pregrado (202701) y EPE (202705)";
-    } else if (state.view === "personalizado") {
-      els.appTitle.textContent = "Simulador Personalizado";
-      els.appSubtitle.textContent = "Cálculo libre del asesor · Verano 2027-0";
     } else {
       const mod = DATA.MODALIDADES[state.modality];
       els.appTitle.textContent = "Simulador de Pensiones";
@@ -2054,156 +2023,6 @@ window.CURSOS_DATA = [
     }
   }
 
-  // ==================== MODO PERSONALIZADO ====================
-  function syncSimuladorToPersonalizado() {
-    if (state.selectedCareer) {
-      els.mConcepto.value = `${state.selectedCareer.nombre} (${state.selectedCareer.codigo})`;
-    }
-    if (state.selectedCategory) {
-      els.mCategoria.value = state.selectedCategory.label;
-      if (state.selectedCategory.costoCredito) {
-        els.mCostoCredito.value = state.selectedCategory.costoCredito;
-      }
-    }
-    if (state.selectedCredits) {
-      els.mCreditos.value = state.selectedCredits;
-    }
-    if (state.modality === "epe" || state.modality === "ws_epe") {
-      els.mPlantillaB1.value = "fijo_700";
-    } else {
-      els.mPlantillaB1.value = "1.2_creditos";
-    }
-    if (state.manualBoletas.length === 0) {
-      generatePersonalizadoBoletas();
-    }
-  }
-
-  function generatePersonalizadoBoletas() {
-    const num = Math.max(1, Math.min(12, parseInt(els.mNumBoletas.value, 10) || 3));
-    const matricula = Math.max(0, parseFloat(els.mMatricula.value) || 0);
-    const creditos = Math.max(0, parseFloat(els.mCreditos.value) || 0);
-    const costoCred = Math.max(0, parseFloat(els.mCostoCredito.value) || 0);
-    const plantilla = els.mPlantillaB1.value;
-    const dist = els.mDistribucion.value;
-
-    const totalBase = els.mUsarTotalManual.checked
-      ? Math.max(0, parseFloat(els.mTotalManual.value) || 0)
-      : round2(matricula + creditos * costoCred);
-
-    let b1Amount = 0;
-    if (plantilla === "1.2_creditos") {
-      b1Amount = round2(matricula + 1.2 * costoCred);
-    } else if (plantilla === "fijo_700") {
-      b1Amount = round2(matricula + 700);
-    } else if (plantilla === "solo_matricula") {
-      b1Amount = round2(matricula);
-    } else {
-      b1Amount = state.manualBoletas[0] ? Number(state.manualBoletas[0].importe) || 0 : round2(matricula);
-    }
-
-    const oldBoletas = state.manualBoletas.slice();
-    const newBoletas = [];
-    const remainingCount = num - 1;
-    const saldo = round2(Math.max(0, totalBase - b1Amount));
-
-    for (let i = 0; i < num; i++) {
-      const prev = oldBoletas[i] || {};
-      let importe = 0;
-
-      if (i === 0) {
-        importe = b1Amount;
-      } else if (dist === "iguales" && remainingCount > 0) {
-        if (i === num - 1) {
-          const prevRest = round2(saldo / remainingCount) * (remainingCount - 1);
-          importe = round2(Math.max(0, saldo - prevRest));
-        } else {
-          importe = round2(saldo / remainingCount);
-        }
-      } else if (dist === "ceros") {
-        importe = 0;
-      } else {
-        importe = Number(prev.importe) || 0;
-      }
-
-      newBoletas.push({
-        concepto: prev.concepto || (i === 0 ? "Matrícula + Cuota 1" : `Cuota ${i + 1}`),
-        importe,
-        vencimiento: prev.vencimiento || ""
-      });
-    }
-
-    state.manualBoletas = newBoletas;
-    renderManualBoletasEditor();
-    renderPersonalizadoResults();
-  }
-
-  function renderManualBoletasEditor() {
-    els.manualBoletasEditor.innerHTML = "";
-    state.manualBoletas.forEach((b, idx) => {
-      const card = document.createElement("div");
-      card.className = "manual-boleta-card";
-      card.innerHTML = `
-        <strong>Boleta ${idx + 1} (B${idx + 1})</strong>
-        <input type="text" class="ios-input m-b-concepto" data-idx="${idx}" value="${escapeHtml(b.concepto)}" placeholder="Concepto">
-        <input type="number" class="ios-input m-b-importe" data-idx="${idx}" step="0.01" min="0" value="${b.importe.toFixed(2)}" placeholder="Importe S/">
-        <input type="text" class="ios-input m-b-fecha" data-idx="${idx}" value="${escapeHtml(b.vencimiento)}" placeholder="Vencimiento (ej. 16/12/2026)">
-      `;
-      els.manualBoletasEditor.appendChild(card);
-    });
-
-    els.manualBoletasEditor.querySelectorAll(".m-b-concepto").forEach((inp) => {
-      inp.addEventListener("input", () => {
-        state.manualBoletas[inp.dataset.idx].concepto = inp.value;
-        renderPersonalizadoResults();
-      });
-    });
-
-    els.manualBoletasEditor.querySelectorAll(".m-b-importe").forEach((inp) => {
-      inp.addEventListener("input", () => {
-        state.manualBoletas[inp.dataset.idx].importe = Math.max(0, parseFloat(inp.value) || 0);
-        renderPersonalizadoResults();
-      });
-    });
-
-    els.manualBoletasEditor.querySelectorAll(".m-b-fecha").forEach((inp) => {
-      inp.addEventListener("input", () => {
-        state.manualBoletas[inp.dataset.idx].vencimiento = inp.value;
-        renderPersonalizadoResults();
-      });
-    });
-  }
-
-  function renderPersonalizadoResults() {
-    if (state.manualBoletas.length === 0) return;
-    els.manualResultBox.classList.remove("hidden");
-
-    const total = round2(state.manualBoletas.reduce((acc, b) => acc + (Number(b.importe) || 0), 0));
-    els.mDonutBadge.textContent = `${state.manualBoletas.length} ${state.manualBoletas.length === 1 ? "Boleta" : "Boletas"}`;
-
-    const palette = ["#d31010", "#2563eb", "#0d9488", "#7c3aed", "#ea580c", "#1c1c1e", "#0284c7", "#16a34a", "#be123c", "#ca8a04", "#4f46e5", "#334155"];
-    const items = state.manualBoletas.map((b, idx) => ({
-      label: `B${idx + 1} · ${b.concepto || "Cuota"}`,
-      value: Number(b.importe) || 0,
-      color: palette[idx % palette.length]
-    }));
-
-    renderDonutChart(els.mDonutSegments, els.mDonutLegend, els.mDonutCenterValue, items, total);
-
-    const rows = state.manualBoletas.map(
-      (b, idx) => `
-      <div class="kv-row">
-        <span class="kv-label">B${idx + 1} (${escapeHtml(b.concepto || "Cuota")}${b.vencimiento ? " · " + escapeHtml(b.vencimiento) : ""})</span>
-        <span class="kv-value">${formatMoney(b.importe)}</span>
-      </div>
-    `
-    );
-    if (els.mObservaciones.value.trim()) {
-      rows.push(`<div class="kv-row"><span class="kv-label">Observación</span><span class="kv-value">${escapeHtml(els.mObservaciones.value.trim())}</span></div>`);
-    }
-    rows.push(`<div class="kv-row highlight"><span class="kv-label">Total definido</span><span class="kv-value">${formatMoney(total)}</span></div>`);
-    els.mSummaryList.innerHTML = rows.join("");
-  }
-
   // ==================== EVENTOS ====================
   function bindEvents() {
     els.navTabs.forEach((tab) => {
@@ -2314,37 +2133,6 @@ window.CURSOS_DATA = [
         renderCoursesList();
       });
     });
-
-    // Personalizado
-    els.mUsarTotalManual.addEventListener("change", () => {
-      els.mTotalManual.disabled = !els.mUsarTotalManual.checked;
-    });
-    els.mGenerarBtn.addEventListener("click", () => {
-      generatePersonalizadoBoletas();
-      showToast("Boletas personalizadas actualizadas.", "success");
-    });
-    els.mLimpiarBtn.addEventListener("click", () => {
-      state.manualBoletas.forEach((b) => (b.importe = 0));
-      renderManualBoletasEditor();
-      renderPersonalizadoResults();
-      showToast("Importes limpiados.", "info");
-    });
-    els.mObservaciones.addEventListener("input", renderPersonalizadoResults);
-    els.mCopyBtn.addEventListener("click", () => {
-      const total = round2(state.manualBoletas.reduce((acc, b) => acc + (Number(b.importe) || 0), 0));
-      const lines = [
-        `SIMULACIÓN PERSONALIZADA UPC - VERANO 2027-0`,
-        els.mConcepto.value ? `Concepto: ${els.mConcepto.value}` : null,
-        els.mCategoria.value ? `Categoría: ${els.mCategoria.value}` : null,
-        ...state.manualBoletas.map(
-          (b, i) => `B${i + 1} (${b.concepto}${b.vencimiento ? " - Vence " + b.vencimiento : ""}): ${formatMoney(b.importe)}`
-        ),
-        `Total: ${formatMoney(total)}`,
-        els.mObservaciones.value.trim() ? `Observación: ${els.mObservaciones.value.trim()}` : null
-      ].filter(Boolean);
-      navigator.clipboard?.writeText(lines.join("\n"));
-      showToast("Resumen personalizado copiado.", "success");
-    });
   }
 
   // ==================== INICIALIZACIÓN ====================
@@ -2352,7 +2140,6 @@ window.CURSOS_DATA = [
     bindEvents();
     selectModality("pregrado");
     initCoursesModule();
-    generatePersonalizadoBoletas();
   }
 
   init();

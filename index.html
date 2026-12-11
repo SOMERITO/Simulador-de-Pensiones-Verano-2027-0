@@ -7,7 +7,7 @@
   <meta name="description" content="Herramienta interna UPC para simular pensiones Verano 2027-0 (Pregrado, Working Student y EPE) y consultar cursos ofertados.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;80&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -96,13 +96,6 @@
             </svg>
             <span>Buscador de Cursos</span>
             <span class="tab-badge">754</span>
-          </button>
-          <button type="button" class="seg-tab" role="tab" aria-selected="false" data-view="personalizado">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 20h9"></path>
-              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-            </svg>
-            <span>Personalizado</span>
           </button>
         </nav>
 
@@ -486,127 +479,6 @@
 
           <div id="courseLoadMoreWrap" class="load-more-wrap hidden">
             <button type="button" id="loadMoreCoursesBtn" class="btn-secondary-ios">Mostrar más cursos</button>
-          </div>
-        </section>
-
-        <!-- ==================== VISTA 3: CÁLCULO PERSONALIZADO ==================== -->
-        <section id="view-personalizado" class="view-panel hidden" role="tabpanel">
-          <div class="manual-banner">
-            <strong>Modo Asesor Personalizado:</strong> Ideal para campañas excepcionales (ej. exoneración de matrícula en S/ 0.00), simulaciones especiales o ajustes manuales de 1 a 12 boletas.
-          </div>
-
-          <div class="manual-grid">
-            <div class="manual-field">
-              <label for="mConcepto">Carrera o concepto</label>
-              <input type="text" id="mConcepto" class="ios-input" placeholder="Ej. Administración - Campaña especial">
-            </div>
-            <div class="manual-field">
-              <label for="mCategoria">Categoría de pago</label>
-              <input type="text" id="mCategoria" class="ios-input" placeholder="Ej. Q5 / E1">
-            </div>
-            <div class="manual-field">
-              <label for="mCreditos">Cantidad de créditos</label>
-              <input type="number" id="mCreditos" class="ios-input" min="0" max="30" step="0.5" value="5">
-            </div>
-            <div class="manual-field">
-              <label for="mMatricula">Costo de matrícula (S/)</label>
-              <input type="number" id="mMatricula" class="ios-input" min="0" step="0.01" value="182.50">
-            </div>
-            <div class="manual-field">
-              <label for="mCostoCredito">Costo por crédito (S/)</label>
-              <input type="number" id="mCostoCredito" class="ios-input" min="0" step="0.01" value="1273.00">
-            </div>
-            <div class="manual-field">
-              <label for="mPlantillaB1">Plantilla para Boleta 1 (B1)</label>
-              <select id="mPlantillaB1" class="ios-select">
-                <option value="1.2_creditos">Matrícula + 1.2 créditos (Pregrado)</option>
-                <option value="fijo_700">Matrícula + S/ 700.00 fijo (EPE)</option>
-                <option value="solo_matricula">Solo matrícula</option>
-                <option value="manual_b1">Respetar importe de B1 ingresado</option>
-              </select>
-            </div>
-            <div class="manual-field">
-              <label for="mNumBoletas">Cantidad de boletas (1 a 12)</label>
-              <select id="mNumBoletas" class="ios-select">
-                <option value="1">1 boleta</option>
-                <option value="2">2 boletas</option>
-                <option value="3" selected>3 boletas</option>
-                <option value="4">4 boletas</option>
-                <option value="5">5 boletas</option>
-                <option value="6">6 boletas</option>
-                <option value="7">7 boletas</option>
-                <option value="8">8 boletas</option>
-                <option value="9">9 boletas</option>
-                <option value="10">10 boletas</option>
-                <option value="11">11 boletas</option>
-                <option value="12">12 boletas</option>
-              </select>
-            </div>
-            <div class="manual-field">
-              <label for="mDistribucion">Distribución boletas restantes</label>
-              <select id="mDistribucion" class="ios-select">
-                <option value="iguales">Distribuir saldo en partes iguales</option>
-                <option value="ceros">Dejar restantes en S/ 0.00</option>
-                <option value="manual">No modificar (editar manualmente)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="manual-total-override">
-            <label class="checkbox-ios">
-              <input type="checkbox" id="mUsarTotalManual">
-              <span>Definir total del ciclo manualmente (debe incluir la matrícula)</span>
-            </label>
-            <input type="number" id="mTotalManual" class="ios-input compact-num" min="0" step="0.01" placeholder="S/ Total" disabled>
-          </div>
-
-          <div class="manual-actions-row">
-            <button type="button" id="mGenerarBtn" class="btn-primary-upc">
-              <span class="btn-shine" aria-hidden="true"></span>
-              <span>Aplicar fórmula y generar cuotas</span>
-            </button>
-            <button type="button" id="mLimpiarBtn" class="btn-secondary-ios">Limpiar importes</button>
-          </div>
-
-          <div id="manualBoletasEditor" class="manual-boletas-grid"></div>
-
-          <div class="manual-field full-span">
-            <label for="mObservaciones">Observaciones del asesor (opcional)</label>
-            <textarea id="mObservaciones" class="ios-textarea" rows="2" placeholder="Ej. Campaña de exoneración de matrícula aplicada..."></textarea>
-          </div>
-
-          <div id="manualResultBox" class="manual-result-box hidden">
-            <div class="results-divider">
-              <span>Resumen de cálculo personalizado</span>
-            </div>
-            <div class="visual-analytics-grid">
-              <div class="analytics-card">
-                <div class="card-mini-header">
-                  <h3>Distribución Personalizada</h3>
-                  <span id="mDonutBadge" class="mini-badge">3 Boletas</span>
-                </div>
-                <div class="donut-layout">
-                  <div class="donut-svg-wrap">
-                    <svg id="mDonutSvg" class="donut-svg" viewBox="0 0 180 180">
-                      <circle class="donut-track" cx="90" cy="90" r="68"></circle>
-                      <g id="mDonutSegments" transform="rotate(-90 90 90)"></g>
-                    </svg>
-                    <div class="donut-center">
-                      <small>Total Ciclo</small>
-                      <strong id="mDonutCenterValue">S/ 0.00</strong>
-                    </div>
-                  </div>
-                  <ul id="mDonutLegend" class="donut-legend"></ul>
-                </div>
-              </div>
-              <div class="analytics-card">
-                <div class="card-mini-header">
-                  <h3>Detalle de Boletas</h3>
-                  <button type="button" id="mCopyBtn" class="btn-copy-ios small">Copiar Resumen</button>
-                </div>
-                <div id="mSummaryList" class="summary-kv-list"></div>
-              </div>
-            </div>
           </div>
         </section>
       </div>

@@ -286,7 +286,7 @@ body {
 .segmented-nav {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   background: #eceef3;
   padding: 5px;
   border-radius: 15px;
@@ -299,7 +299,7 @@ body {
   position: absolute;
   top: 5px;
   left: 5px;
-  width: calc((100% - 10px) / 3);
+  width: calc((100% - 10px) / 2);
   height: calc(100% - 10px);
   background: var(--surface);
   border-radius: 11px;
@@ -1849,110 +1849,6 @@ mark.hl {
   text-align: center;
 }
 
-/* ==================== PERSONALIZADO ==================== */
-.manual-banner {
-  background: var(--surface-subtle);
-  border: 1px solid var(--border-subtle);
-  border-left: 4px solid var(--upc-red);
-  border-radius: 12px;
-  padding: 12px 15px;
-  font-size: 0.84rem;
-  color: var(--text-secondary);
-  margin-bottom: 16px;
-}
-
-.manual-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.manual-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.manual-field label {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-}
-
-.manual-field.full-span {
-  margin-top: 14px;
-}
-
-.manual-total-override {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border-subtle);
-  margin-bottom: 14px;
-  flex-wrap: wrap;
-}
-
-.checkbox-ios {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.checkbox-ios input {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--upc-red);
-}
-
-.ios-input.compact-num {
-  width: 160px;
-  padding: 8px 12px;
-}
-
-.manual-actions-row {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-.manual-boletas-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.manual-boleta-card {
-  background: var(--surface-subtle);
-  border: 1px solid var(--border-subtle);
-  border-radius: 13px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.manual-boleta-card strong {
-  font-size: 0.82rem;
-  color: var(--upc-red);
-}
-
-.manual-boleta-card input {
-  padding: 8px 10px;
-  font-size: 0.84rem;
-}
-
-.manual-result-box {
-  margin-top: 20px;
-}
-
 /* ==================== TOASTS ==================== */
 .toast-container {
   position: fixed;
@@ -2024,12 +1920,6 @@ mark.hl {
   .course-results-grid {
     grid-template-columns: 1fr;
   }
-  .manual-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .manual-boletas-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 @media (max-width: 620px) {
@@ -2080,13 +1970,10 @@ mark.hl {
   .credit-grid {
     grid-template-columns: repeat(6, 1fr);
   }
-  .epe-course-grid,
-  .manual-grid,
-  .manual-boletas-grid {
+  .epe-course-grid {
     grid-template-columns: 1fr;
   }
-  .actions-bar,
-  .manual-actions-row {
+  .actions-bar {
     flex-direction: column;
   }
   .btn-primary-upc,
