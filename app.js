@@ -1363,7 +1363,6 @@ window.CURSOS_DATA = [
 
     loadFieldCard: document.getElementById("loadFieldCard"),
     loadFieldLabel: document.getElementById("loadFieldLabel"),
-    loadSelectedBadge: document.getElementById("loadSelectedBadge"),
     creditBarContainer: document.getElementById("creditBarContainer"),
     epeCourseContainer: document.getElementById("epeCourseContainer"),
     epeCourseCards: Array.from(document.querySelectorAll(".course-option-card")),
@@ -1405,8 +1404,7 @@ window.CURSOS_DATA = [
     emptyStateHint: document.getElementById("emptyStateHint"),
     resetCourseFiltersBtn: document.getElementById("resetCourseFiltersBtn"),
     courseLoadMoreWrap: document.getElementById("courseLoadMoreWrap"),
-    loadMoreCoursesBtn: document.getElementById("loadMoreCoursesBtn"),
-    exampleChips: Array.from(document.querySelectorAll(".example-chip"))
+    loadMoreCoursesBtn: document.getElementById("loadMoreCoursesBtn")
   };
 
   // ==================== NAVEGACIÓN PRINCIPAL ====================
@@ -1517,7 +1515,6 @@ window.CURSOS_DATA = [
       els.epeCourseContainer.classList.add("hidden");
       els.creditBarContainer.classList.remove("hidden");
       renderCreditBar();
-      els.loadSelectedBadge.textContent = "Sin seleccionar";
     }
     clearFieldError(els.loadFieldCard, els.loadErrorMsg);
     els.resultsSection.classList.add("hidden");
@@ -1595,7 +1592,6 @@ window.CURSOS_DATA = [
       btn.addEventListener("click", () => {
         state.selectedCredits = i;
         renderCreditBar(i);
-        els.loadSelectedBadge.textContent = `${i} ${i === 1 ? "crédito" : "créditos"}`;
         clearFieldError(els.loadFieldCard, els.loadErrorMsg);
         if (!tryAutoCalculate()) {
           showToast(
@@ -1615,7 +1611,6 @@ window.CURSOS_DATA = [
       card.classList.toggle("active", active);
       card.setAttribute("aria-checked", String(active));
     });
-    els.loadSelectedBadge.textContent = rangeKey === "1_curso" ? "1 curso" : "2 y 3 cursos";
     clearFieldError(els.loadFieldCard, els.loadErrorMsg);
     if (state.selectedCareer) {
       populateCategorySelect();
@@ -1912,8 +1907,6 @@ window.CURSOS_DATA = [
     // 5. Ficha financiera
     const realTotalCiclo = round2(res.matricula + res.totalPension);
     els.financialSummaryList.innerHTML = `
-      <div class="kv-row"><span class="kv-label">Modalidad</span><span class="kv-value">${escapeHtml(res.modInfo.nombre)}</span></div>
-      <div class="kv-row"><span class="kv-label">Resolución</span><span class="kv-value">${escapeHtml(res.modInfo.resolucion)}</span></div>
       <div class="kv-row"><span class="kv-label">Carrera</span><span class="kv-value">${escapeHtml(res.career.nombre)} (${escapeHtml(res.career.codigo)})</span></div>
       <div class="kv-row"><span class="kv-label">Categoría</span><span class="kv-value">${escapeHtml(res.cat.label)}</span></div>
       <div class="kv-row"><span class="kv-label">Carga académica</span><span class="kv-value">${escapeHtml(res.cargaTexto)}</span></div>
@@ -2235,15 +2228,6 @@ window.CURSOS_DATA = [
     els.loadMoreCoursesBtn.addEventListener("click", () => {
       state.courseVisibleLimit += 40;
       renderCoursesList();
-    });
-
-    els.exampleChips.forEach((chip) => {
-      chip.addEventListener("click", () => {
-        state.courseQuery = chip.dataset.example;
-        els.courseSearchInput.value = chip.dataset.example;
-        state.courseVisibleLimit = 40;
-        renderCoursesList();
-      });
     });
   }
 
