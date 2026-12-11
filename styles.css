@@ -286,12 +286,13 @@ body {
 .segmented-nav {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   background: #eceef3;
   padding: 5px;
   border-radius: 15px;
   margin-bottom: 24px;
   border: 1px solid rgba(0, 0, 0, 0.04);
+  overflow: hidden;
 }
 
 .segmented-indicator {
@@ -310,6 +311,8 @@ body {
 .seg-tab {
   position: relative;
   z-index: 1;
+  min-width: 0;
+  width: 100%;
   border: none;
   background: transparent;
   padding: 11px 14px;
@@ -512,6 +515,8 @@ body {
 }
 
 .form-card {
+  position: relative;
+  z-index: 1;
   background: var(--surface-subtle);
   border: 1.5px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -520,6 +525,7 @@ body {
 }
 
 .form-card:focus-within {
+  z-index: 30;
   background: #ffffff;
   border-color: rgba(211, 16, 16, 0.45);
   box-shadow: 0 0 0 4px var(--upc-red-soft);
@@ -665,19 +671,8 @@ body {
 }
 
 .ios-select {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  padding-right: 38px;
+  padding-right: 12px;
   cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e929b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  background-size: 16px 16px;
-}
-
-.ios-select::-ms-expand {
-  display: none;
 }
 
 .ios-select:disabled {
@@ -1649,7 +1644,7 @@ body {
 }
 
 .ios-select.compact {
-  padding: 8px 34px 8px 12px;
+  padding: 8px 10px;
   font-size: 0.82rem;
 }
 
@@ -2048,10 +2043,13 @@ mark.hl {
     padding: 18px 16px 24px;
   }
   .seg-tab {
-    font-size: 0.73rem;
-    padding: 9px 4px;
-    gap: 4px;
-    white-space: nowrap;
+    font-size: 0.72rem;
+    padding: 8px 4px;
+    gap: 3px;
+    white-space: normal;
+    line-height: 1.15;
+    text-align: center;
+    flex-wrap: wrap;
   }
   .tab-badge {
     font-size: 0.64rem;
