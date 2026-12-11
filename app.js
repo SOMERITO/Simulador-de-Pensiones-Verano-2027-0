@@ -1270,11 +1270,13 @@ window.CURSOS_DATA = [
     selectedCredits: null,
     selectedCourseRange: null, // "1_curso" | "2_3_cursos"
     lastCalculationText: "",
+    careerActiveIndex: -1,
     // Buscador de cursos
     courseQuery: "",
     coursePeriod: "ALL",
     courseDept: "ALL",
-    courseVisibleLimit: 40
+    courseVisibleLimit: 40,
+    courseActiveIndex: -1
   };
 
   // ==================== ELEMENTOS DOM ====================
@@ -1558,6 +1560,24 @@ window.CURSOS_DATA = [
   }
 
   // ==================== AUTOCOMPLETE DE CARRERAS ====================
+  function setCareerFocus(index, shouldScroll = true) {
+    const items = Array.from(els.careerDropdown.querySelectorAll("button.autocomplete-item"));
+    if (!items.length) {
+      state.careerActiveIndex = -1;
+      return;
+    }
+    const normalized = ((index % items.length) + items.length) % items.length;
+    state.careerActiveIndex = normalized;
+    items.forEach((item, idx) => {
+      const isActive = idx === normalized;
+      item.classList.toggle("focused", isActive);
+      item.setAttribute("aria-selected", String(isActive));
+    });
+    if (shouldScroll) {
+      items[normalized].scrollIntoView({ block: "nearest" });
+    }
+  }
+
   function renderCareerDropdown(query) {
     const list = getCareersForModality(state.modality);
     const tokens = tokenizeQuery(query);
@@ -1568,6 +1588,7 @@ window.CURSOS_DATA = [
         })
       : list;
 
+    state.careerActiveIndex = -1;
     els.careerDropdown.innerHTML = "";
 
     if (matches.length === 0) {
@@ -1579,14 +1600,17 @@ window.CURSOS_DATA = [
       return;
     }
 
-    matches.forEach((career) => {
+    matches.forEach((career, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "autocomplete-item";
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", "false");
       btn.innerHTML = `
         <span class="ac-name">${highlightMatch(career.nombre, query)}</span>
         <span class="ac-code">${highlightMatch(career.codigo, query)}</span>
       `;
+      btn.addEventListener("mouseenter", () => setCareerFocus(idx, false));
       btn.addEventListener("click", () => selectCareer(career));
       els.careerDropdown.appendChild(btn);
     });
@@ -1931,7 +1955,22 @@ window.CURSOS_DATA = [
     }
   }
 
+  function setCourseFocus(index) {
+    const cards = Array.from(els.courseResultsGrid.querySelectorAll(".course-card"));
+    if (!cards.length) {
+      state.courseActiveIndex = -1;
+      return;
+    }
+    const normalized = ((index % cards.length) + cards.length) % cards.length;
+    state.courseActiveIndex = normalized;
+    cards.forEach((card, idx) => {
+      card.classList.toggle("is-focused", idx === normalized);
+    });
+    cards[normalized].scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
   function renderCoursesList() {
+    state.courseActiveIndex = -1;
     const tokens = tokenizeQuery(state.courseQuery);
     const period = state.coursePeriod;
     const dept = state.courseDept;
@@ -2051,6 +2090,35 @@ window.CURSOS_DATA = [
       renderCareerDropdown(els.careerInput.value);
     });
 
+    els.careerInput.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (els.careerDropdown.classList.contains("hidden")) {
+          renderCareerDropdown(els.careerInput.value);
+        }
+        setCareerFocus(state.careerActiveIndex + 1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (els.careerDropdown.classList.contains("hidden")) {
+          renderCareerDropdown(els.careerInput.value);
+        }
+        const items = els.careerDropdown.querySelectorAll("button.autocomplete-item");
+        if (items.length) {
+          const nextIdx = state.careerActiveIndex <= 0 ? items.length - 1 : state.careerActiveIndex - 1;
+          setCareerFocus(nextIdx);
+        }
+      } else if (e.key === "Enter" && !els.careerDropdown.classList.contains("hidden")) {
+        const items = Array.from(els.careerDropdown.querySelectorAll("button.autocomplete-item"));
+        if (!items.length) return;
+        e.preventDefault();
+        if (state.careerActiveIndex >= 0 && items[state.careerActiveIndex]) {
+          items[state.careerActiveIndex].click();
+        } else if (state.careerActiveIndex === -1 && items.length === 1) {
+          items[0].click();
+        }
+      }
+    });
+
     els.clearCareerBtn.addEventListener("click", () => {
       state.selectedCareer = null;
       els.careerInput.value = "";
@@ -2086,6 +2154,7 @@ window.CURSOS_DATA = [
         }
       } else if (e.key === "Escape") {
         if (state.view === "cursos") {
+          state.courseActiveIndex = -1;
           if (state.courseQuery || els.courseSearchInput.value) {
             state.courseQuery = "";
             els.courseSearchInput.value = "";
@@ -2093,6 +2162,7 @@ window.CURSOS_DATA = [
             renderCoursesList();
           }
         } else {
+          state.careerActiveIndex = -1;
           if (els.careerInput.value || state.selectedCareer) {
             state.selectedCareer = null;
             els.careerInput.value = "";
@@ -2140,6 +2210,25 @@ window.CURSOS_DATA = [
       state.courseQuery = e.target.value;
       state.courseVisibleLimit = 40;
       renderCoursesList();
+    });
+
+    els.courseSearchInput.addEventListener("keydown", (e) => {
+      const cards = els.courseResultsGrid.querySelectorAll(".course-card");
+      if (!cards.length) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setCourseFocus(state.courseActiveIndex + 1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        const nextIdx = state.courseActiveIndex <= 0 ? cards.length - 1 : state.courseActiveIndex - 1;
+        setCourseFocus(nextIdx);
+      } else if (e.key === "Enter" && state.courseActiveIndex >= 0 && cards[state.courseActiveIndex]) {
+        const copyBtn = cards[state.courseActiveIndex].querySelector(".course-code-badge");
+        if (copyBtn) {
+          e.preventDefault();
+          copyBtn.click();
+        }
+      }
     });
 
     els.clearCourseSearchBtn.addEventListener("click", () => {

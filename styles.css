@@ -809,9 +809,13 @@ body {
   transition: background 0.15s ease;
 }
 
-.autocomplete-item:hover,
+.autocomplete-item:hover {
+  background: var(--upc-red-soft);
+}
+
 .autocomplete-item.focused {
   background: var(--upc-red-soft);
+  box-shadow: inset 3px 0 0 var(--upc-red);
 }
 
 .ac-name {
@@ -1795,6 +1799,12 @@ body {
   border-color: rgba(211, 16, 16, 0.45);
   transform: translateY(-2px);
   box-shadow: var(--shadow-soft);
+}
+
+.course-card.is-focused {
+  border-color: var(--upc-red);
+  box-shadow: 0 0 0 3px var(--upc-red-soft), var(--shadow-soft);
+  transform: translateY(-2px);
 }
 
 .course-card-top {
