@@ -1181,7 +1181,13 @@ window.CURSOS_DATA = [
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
+      .replace(/\s+/g, " ")
       .trim();
+
+  const tokenizeQuery = (str) => {
+    const norm = normalizeText(str);
+    return norm ? norm.split(" ").filter(Boolean) : [];
+  };
 
   const escapeHtml = (str) =>
     String(str || "")
@@ -1343,6 +1349,7 @@ window.CURSOS_DATA = [
 
     careerFieldCard: document.getElementById("careerFieldCard"),
     careerInput: document.getElementById("careerInput"),
+    careerKbdHint: document.getElementById("careerKbdHint"),
     clearCareerBtn: document.getElementById("clearCareerBtn"),
     careerDropdown: document.getElementById("careerDropdown"),
     careerStatusBadge: document.getElementById("careerStatusBadge"),
@@ -1366,6 +1373,7 @@ window.CURSOS_DATA = [
     calcularBtn: document.getElementById("calcularBtn"),
     resetBtn: document.getElementById("resetBtn"),
 
+    resultsPlaceholder: document.getElementById("resultsPlaceholder"),
     resultsSection: document.getElementById("resultsSection"),
     donutBadge: document.getElementById("donutBadge"),
     donutSegments: document.getElementById("donutSegments"),
@@ -1385,7 +1393,9 @@ window.CURSOS_DATA = [
     copyResultBtn: document.getElementById("copyResultBtn"),
 
     // Cursos
+    courseSearchBar: document.querySelector(".course-search-bar"),
     courseSearchInput: document.getElementById("courseSearchInput"),
+    courseKbdHint: document.getElementById("courseKbdHint"),
     clearCourseSearchBtn: document.getElementById("clearCourseSearchBtn"),
     coursePeriodFilters: Array.from(document.querySelectorAll("#coursePeriodFilters .filter-pill")),
     courseDeptFilter: document.getElementById("courseDeptFilter"),
@@ -1488,6 +1498,7 @@ window.CURSOS_DATA = [
     // Reset campos
     els.careerInput.value = "";
     els.clearCareerBtn.classList.add("hidden");
+    if (els.careerKbdHint) els.careerKbdHint.classList.remove("hidden");
     els.careerStatusBadge.classList.add("hidden");
     els.careerDropdown.classList.add("hidden");
     clearFieldError(els.careerFieldCard, els.careerErrorMsg);
@@ -1510,6 +1521,7 @@ window.CURSOS_DATA = [
     }
     clearFieldError(els.loadFieldCard, els.loadErrorMsg);
     els.resultsSection.classList.add("hidden");
+    if (els.resultsPlaceholder) els.resultsPlaceholder.classList.remove("hidden");
     updateHeaderSubtitle();
   }
 
@@ -1561,25 +1573,36 @@ window.CURSOS_DATA = [
       } else {
         els.categoryRateHint.textContent = `${formatMoney(state.selectedCategory.costoCredito)} / crédito`;
       }
+      tryAutoCalculate();
     } else {
       els.categoryRateHint.classList.add("hidden");
     }
   }
 
-  function renderCreditBar() {
+  function renderCreditBar(clickedCredit = null) {
     els.creditBarContainer.innerHTML = "";
     for (let i = 1; i <= 11; i++) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "credit-btn" + (state.selectedCredits === i ? " active" : "");
+      const isSelected = state.selectedCredits === i;
+      btn.className =
+        "credit-btn" +
+        (isSelected ? " active" : "") +
+        (clickedCredit === i ? " just-clicked" : "");
       btn.textContent = String(i);
       btn.setAttribute("role", "radio");
-      btn.setAttribute("aria-checked", String(state.selectedCredits === i));
+      btn.setAttribute("aria-checked", String(isSelected));
       btn.addEventListener("click", () => {
         state.selectedCredits = i;
-        renderCreditBar();
+        renderCreditBar(i);
         els.loadSelectedBadge.textContent = `${i} ${i === 1 ? "crédito" : "créditos"}`;
         clearFieldError(els.loadFieldCard, els.loadErrorMsg);
+        if (!tryAutoCalculate()) {
+          showToast(
+            `${i} ${i === 1 ? "crédito seleccionado" : "créditos seleccionados"}. Elige carrera y categoría para calcular al instante.`,
+            "info"
+          );
+        }
       });
       els.creditBarContainer.appendChild(btn);
     }
@@ -1596,19 +1619,19 @@ window.CURSOS_DATA = [
     clearFieldError(els.loadFieldCard, els.loadErrorMsg);
     if (state.selectedCareer) {
       populateCategorySelect();
+      tryAutoCalculate();
     }
   }
 
   // ==================== AUTOCOMPLETE DE CARRERAS ====================
   function renderCareerDropdown(query) {
     const list = getCareersForModality(state.modality);
-    const q = normalizeText(query);
-    const matches = q
-      ? list.filter(
-          (c) =>
-            normalizeText(c.nombre).includes(q) ||
-            normalizeText(c.codigo).includes(q)
-        )
+    const tokens = tokenizeQuery(query);
+    const matches = tokens.length
+      ? list.filter((c) => {
+          const haystack = normalizeText(`${c.nombre} ${c.codigo}`);
+          return tokens.every((tok) => haystack.includes(tok));
+        })
       : list;
 
     els.careerDropdown.innerHTML = "";
@@ -1627,8 +1650,8 @@ window.CURSOS_DATA = [
       btn.type = "button";
       btn.className = "autocomplete-item";
       btn.innerHTML = `
-        <span class="ac-name">${escapeHtml(career.nombre)}</span>
-        <span class="ac-code">${escapeHtml(career.codigo)}</span>
+        <span class="ac-name">${highlightMatch(career.nombre, query)}</span>
+        <span class="ac-code">${highlightMatch(career.codigo, query)}</span>
       `;
       btn.addEventListener("click", () => selectCareer(career));
       els.careerDropdown.appendChild(btn);
@@ -1641,15 +1664,26 @@ window.CURSOS_DATA = [
     state.selectedCareer = career;
     els.careerInput.value = career.nombre;
     els.clearCareerBtn.classList.remove("hidden");
+    if (els.careerKbdHint) els.careerKbdHint.classList.add("hidden");
     els.careerDropdown.classList.add("hidden");
     els.careerCodePill.textContent = career.codigo;
     els.careerStatusBadge.classList.remove("hidden");
     clearFieldError(els.careerFieldCard, els.careerErrorMsg);
     populateCategorySelect();
+    tryAutoCalculate();
+  }
+
+  function tryAutoCalculate() {
+    const modInfo = DATA.MODALIDADES[state.modality];
+    if (!state.selectedCareer || !state.selectedCategory) return false;
+    if (modInfo.tipoCarga === "creditos" && !state.selectedCredits) return false;
+    if (modInfo.tipoCarga === "cursos" && !state.selectedCourseRange) return false;
+    handleCalculate({ auto: true });
+    return true;
   }
 
   // ==================== CÁLCULO PRINCIPAL ====================
-  function handleCalculate() {
+  function handleCalculate(opts = {}) {
     const modInfo = DATA.MODALIDADES[state.modality];
     let hasErrors = false;
     const missing = [];
@@ -1765,12 +1799,14 @@ window.CURSOS_DATA = [
       pagoExceso,
       cargaTexto,
       costoCredTexto,
-      formulaNota
+      formulaNota,
+      auto: Boolean(opts && opts.auto)
     });
   }
 
   function renderResults(res) {
-    // Re-disparar animación stagger
+    // Ocultar placeholder y re-disparar animación stagger
+    if (els.resultsPlaceholder) els.resultsPlaceholder.classList.add("hidden");
     els.resultsSection.classList.remove("hidden");
     const staggerEls = els.resultsSection.querySelectorAll(".stagger-item");
     staggerEls.forEach((el) => {
@@ -1809,16 +1845,21 @@ window.CURSOS_DATA = [
       .join("");
     els.timelineNote.textContent = `${res.cal.nombre} · ${res.cal.notaCuota1}`;
 
-    // 3. Tarjetas detalladas de boletas
+    // 3. Tarjetas detalladas de boletas con barras de proporción animadas
     const b1Desc = `Vence ${res.cal.boletas[0].vencimiento} · Matrícula (${formatMoney(res.matricula)}) + Cuota 1 (${formatMoney(res.cuota1)})`;
     const b2Desc = `Vence ${res.cal.boletas[1].vencimiento} · Publicación ${res.cal.boletas[1].publicacion}`;
     const b3Desc = `Vence ${res.cal.boletas[2].vencimiento} · Publicación ${res.cal.boletas[2].publicacion}`;
+    const denom = res.totalCronograma > 0 ? res.totalCronograma : 1;
+    const p1 = Math.max(0, Math.min(1, res.b1 / denom));
+    const p2 = Math.max(0, Math.min(1, res.b2 / denom));
+    const p3 = Math.max(0, Math.min(1, res.b3 / denom));
 
     els.boletasList.innerHTML = `
       <div class="boleta-row">
         <div class="boleta-info">
           <strong>Boleta 1 (B1)</strong>
           <small>${escapeHtml(b1Desc)}</small>
+          <div class="boleta-progress-track"><div class="boleta-progress-fill" data-scale="${p1.toFixed(4)}" style="background:#d31010;"></div></div>
         </div>
         <span class="boleta-amount" data-anim="${res.b1}">S/ 0.00</span>
       </div>
@@ -1826,6 +1867,7 @@ window.CURSOS_DATA = [
         <div class="boleta-info">
           <strong>Boleta 2 (B2)</strong>
           <small>${escapeHtml(b2Desc)}</small>
+          <div class="boleta-progress-track"><div class="boleta-progress-fill" data-scale="${p2.toFixed(4)}" style="background:#2563eb;"></div></div>
         </div>
         <span class="boleta-amount" data-anim="${res.b2}">S/ 0.00</span>
       </div>
@@ -1833,6 +1875,7 @@ window.CURSOS_DATA = [
         <div class="boleta-info">
           <strong>Boleta 3 (B3)</strong>
           <small>${escapeHtml(b3Desc)}</small>
+          <div class="boleta-progress-track"><div class="boleta-progress-fill" data-scale="${p3.toFixed(4)}" style="background:#0d9488;"></div></div>
         </div>
         <span class="boleta-amount" data-anim="${res.b3}">S/ 0.00</span>
       </div>
@@ -1847,6 +1890,14 @@ window.CURSOS_DATA = [
 
     els.boletasList.querySelectorAll("[data-anim]").forEach((el) => {
       animateValue(el, Number(el.dataset.anim), 560);
+    });
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        els.boletasList.querySelectorAll(".boleta-progress-fill").forEach((bar) => {
+          bar.style.transform = `scaleX(${bar.dataset.scale || "0"})`;
+        });
+      });
     });
 
     // 4. Pago en exceso
@@ -1902,7 +1953,9 @@ window.CURSOS_DATA = [
       `Generado: ${nowStr} (Información referencial)`
     ].join("\n");
 
-    els.resultsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (window.innerWidth < 1024 && !res.auto) {
+      els.resultsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   }
 
   function handleReset() {
@@ -1926,35 +1979,64 @@ window.CURSOS_DATA = [
     renderCoursesList();
   }
 
+  const ACCENT_CHAR_CLASS = {
+    a: "[aáàäâã]",
+    e: "[eéèëê]",
+    i: "[iíìïî]",
+    o: "[oóòöôõ]",
+    u: "[uúùüû]",
+    n: "[nñ]",
+    c: "[cç]"
+  };
+
+  function buildAccentInsensitivePattern(token) {
+    return Array.from(token)
+      .map((ch) => ACCENT_CHAR_CLASS[ch] || ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("");
+  }
+
   function highlightMatch(text, rawQuery) {
-    const safe = escapeHtml(text);
-    const q = rawQuery.trim();
-    if (!q) return safe;
+    const plain = String(text || "");
+    const tokens = Array.from(new Set(tokenizeQuery(rawQuery))).sort((a, b) => b.length - a.length);
+    if (!tokens.length) return escapeHtml(plain);
     try {
-      const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const regex = new RegExp(`(${escapedQ})`, "gi");
-      return safe.replace(regex, `<mark class="hl">$1</mark>`);
+      const pattern = tokens.map(buildAccentInsensitivePattern).join("|");
+      const regex = new RegExp(`(${pattern})`, "gi");
+      let result = "";
+      let lastIndex = 0;
+      let match;
+      while ((match = regex.exec(plain)) !== null) {
+        if (match[0].length === 0) break;
+        if (match.index > lastIndex) {
+          result += escapeHtml(plain.slice(lastIndex, match.index));
+        }
+        result += `<mark class="hl">${escapeHtml(match[0])}</mark>`;
+        lastIndex = regex.lastIndex;
+      }
+      if (lastIndex < plain.length) {
+        result += escapeHtml(plain.slice(lastIndex));
+      }
+      return result;
     } catch {
-      return safe;
+      return escapeHtml(plain);
     }
   }
 
   function renderCoursesList() {
-    const qNorm = normalizeText(state.courseQuery);
+    const tokens = tokenizeQuery(state.courseQuery);
     const period = state.coursePeriod;
     const dept = state.courseDept;
 
-    els.clearCourseSearchBtn.classList.toggle("hidden", !state.courseQuery);
+    const hasQuery = Boolean(state.courseQuery);
+    els.clearCourseSearchBtn.classList.toggle("hidden", !hasQuery);
+    if (els.courseKbdHint) els.courseKbdHint.classList.toggle("hidden", hasQuery);
 
     const filtered = CURSOS.filter((row) => {
       if (period !== "ALL" && row[0] !== period) return false;
       if (dept !== "ALL" && row[1] !== dept) return false;
-      if (!qNorm) return true;
-      return (
-        normalizeText(row[2]).includes(qNorm) ||
-        normalizeText(row[3]).includes(qNorm) ||
-        normalizeText(row[1]).includes(qNorm)
-      );
+      if (!tokens.length) return true;
+      const haystack = normalizeText(`${row[2]} ${row[3]} ${row[1]}`);
+      return tokens.every((tok) => haystack.includes(tok));
     });
 
     const total = filtered.length;
@@ -2036,8 +2118,10 @@ window.CURSOS_DATA = [
     els.careerInput.addEventListener("focus", () => renderCareerDropdown(els.careerInput.value));
     els.careerInput.addEventListener("input", () => {
       state.selectedCareer = null;
+      const hasVal = Boolean(els.careerInput.value);
       els.careerStatusBadge.classList.add("hidden");
-      els.clearCareerBtn.classList.toggle("hidden", !els.careerInput.value);
+      els.clearCareerBtn.classList.toggle("hidden", !hasVal);
+      if (els.careerKbdHint) els.careerKbdHint.classList.toggle("hidden", hasVal);
       resetCategorySelect();
       renderCareerDropdown(els.careerInput.value);
     });
@@ -2046,10 +2130,38 @@ window.CURSOS_DATA = [
       state.selectedCareer = null;
       els.careerInput.value = "";
       els.clearCareerBtn.classList.add("hidden");
+      if (els.careerKbdHint) els.careerKbdHint.classList.remove("hidden");
       els.careerStatusBadge.classList.add("hidden");
       resetCategorySelect();
       els.careerInput.focus();
       renderCareerDropdown("");
+    });
+
+    // Atajo global Ctrl+F / Cmd+F para búsqueda directa y Escape para cerrar desplegable
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        if (state.view === "cursos") {
+          els.courseSearchInput.focus();
+          els.courseSearchInput.select();
+          if (els.courseSearchBar) {
+            els.courseSearchBar.classList.remove("search-focus-pulse");
+            void els.courseSearchBar.offsetWidth;
+            els.courseSearchBar.classList.add("search-focus-pulse");
+          }
+        } else {
+          els.careerInput.focus();
+          els.careerInput.select();
+          renderCareerDropdown(els.careerInput.value);
+          if (els.careerFieldCard) {
+            els.careerFieldCard.classList.remove("search-focus-pulse");
+            void els.careerFieldCard.offsetWidth;
+            els.careerFieldCard.classList.add("search-focus-pulse");
+          }
+        }
+      } else if (e.key === "Escape") {
+        els.careerDropdown.classList.add("hidden");
+      }
     });
 
     document.addEventListener("click", (e) => {

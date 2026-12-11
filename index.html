@@ -31,6 +31,8 @@
             </defs>
             <path class="wave-path wave-1" d="M0,165 C180,115 340,210 540,145 C670,105 740,145 800,130 L800,220 L0,220 Z" fill="url(#waveGrad)"></path>
             <path class="wave-path wave-2" d="M0,185 C210,145 390,215 610,170 C710,150 760,175 800,165 L800,220 L0,220 Z" fill="url(#waveGrad)"></path>
+            <path class="flow-line flow-1" d="M-20,120 C160,70 330,175 520,105 C650,60 740,110 820,85" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.8"></path>
+            <path class="flow-line flow-2" d="M-20,150 C200,195 380,85 590,145 C690,175 760,130 820,145" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.4"></path>
             <circle class="pulse-dot dot-1" cx="115" cy="48" r="3" fill="#ffffff" fill-opacity="0.35"></circle>
             <circle class="pulse-dot dot-2" cx="695" cy="64" r="4" fill="#ffffff" fill-opacity="0.28"></circle>
             <circle class="pulse-dot dot-3" cx="610" cy="36" r="2.5" fill="#ffffff" fill-opacity="0.4"></circle>
@@ -59,7 +61,7 @@
       <!-- Cuerpo principal -->
       <div class="card-body">
         <!-- Aviso institucional de uso interno -->
-        <div class="internal-banner" role="note">
+        <div class="internal-banner compact-banner" role="note">
           <div class="banner-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
@@ -101,8 +103,10 @@
 
         <!-- ==================== VISTA 1: SIMULADOR 2027-0 ==================== -->
         <section id="view-simulador" class="view-panel active" role="tabpanel">
-          <!-- Selector de 4 modalidades separadas -->
-          <div class="modality-section">
+          <div class="sim-dashboard-grid">
+            <div class="sim-controls-col">
+              <!-- Selector de 4 modalidades separadas -->
+              <div class="modality-section">
             <div class="section-label-row">
               <span class="step-chip">Paso 1</span>
               <span class="section-title-sm">Selecciona la modalidad de estudio</span>
@@ -190,10 +194,11 @@
                 <input
                   type="text"
                   id="careerInput"
-                  class="ios-input with-icon"
+                  class="ios-input with-icon with-kbd"
                   placeholder="Busca por nombre o código (ej. Administración, U03310704)..."
                   autocomplete="off"
                 />
+                <kbd id="careerKbdHint" class="kbd-shortcut" aria-hidden="true">Ctrl+F</kbd>
                 <button type="button" id="clearCareerBtn" class="clear-input-btn hidden" aria-label="Limpiar carrera">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -300,49 +305,62 @@
               <span>Nueva Consulta</span>
             </button>
           </div>
+            </div><!-- /.sim-controls-col -->
+
+            <div class="sim-results-col">
+              <!-- Estado previo animado con Motion Graphics -->
+              <div id="resultsPlaceholder" class="results-placeholder" aria-live="polite">
+                <div class="placeholder-mg-scene" aria-hidden="true">
+                  <svg class="placeholder-svg" viewBox="0 0 220 150" fill="none">
+                    <defs>
+                      <linearGradient id="mgRedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#df1616" stop-opacity="0.9"></stop>
+                        <stop offset="100%" stop-color="#9e0b0b" stop-opacity="0.95"></stop>
+                      </linearGradient>
+                    </defs>
+                    <circle class="orbit-ring-1" cx="110" cy="75" r="56" stroke="rgba(211,16,16,0.18)" stroke-width="1.6" stroke-dasharray="6 6"></circle>
+                    <circle class="orbit-ring-2" cx="110" cy="75" r="42" stroke="rgba(0,122,255,0.22)" stroke-width="1.5" stroke-dasharray="10 5"></circle>
+                    <g class="mg-float-card">
+                      <rect x="44" y="34" width="132" height="82" rx="14" fill="#ffffff" stroke="#e5e7ee" stroke-width="1.5"></rect>
+                      <rect x="56" y="46" width="44" height="7" rx="3.5" fill="rgba(211,16,16,0.2)"></rect>
+                      <rect x="56" y="58" width="28" height="5" rx="2.5" fill="#e5e7ee"></rect>
+                      <rect class="mg-bar-1" x="58" y="88" width="22" height="16" rx="4" fill="url(#mgRedGrad)"></rect>
+                      <rect class="mg-bar-2" x="88" y="76" width="22" height="28" rx="4" fill="#2563eb"></rect>
+                      <rect class="mg-bar-3" x="118" y="68" width="22" height="36" rx="4" fill="#0d9488"></rect>
+                      <circle cx="157" cy="52" r="7" fill="rgba(22,163,74,0.14)"></circle>
+                      <polyline points="154,52 156,54.5 160.5,49.5" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                    </g>
+                  </svg>
+                </div>
+                <h3>Tu proyección aparecerá aquí al instante</h3>
+                <p>Selecciona tu modalidad, carrera y categoría; al hacer clic en tus créditos verás tus 3 boletas sin recargar ni bajar por la página.</p>
+                <div class="placeholder-steps">
+                  <span class="ph-step"><b>1</b> Carrera</span>
+                  <span class="ph-arrow">→</span>
+                  <span class="ph-step"><b>2</b> Categoría</span>
+                  <span class="ph-arrow">→</span>
+                  <span class="ph-step is-accent"><b>3</b> Clic en créditos</span>
+                </div>
+              </div>
 
           <!-- ==================== RESULTADOS ANIMADOS ==================== -->
           <div id="resultsSection" class="results-wrapper hidden" aria-live="polite">
-            <div class="results-divider">
-              <span>Proyección financiera · Verano 2027-0</span>
+            <div class="results-header-bar stagger-item">
+              <div class="results-title-group">
+                <span class="results-pill-live">Verano 2027-0</span>
+                <span id="timestampLabel" class="timestamp-text"></span>
+              </div>
+              <button type="button" id="copyResultBtn" class="btn-copy-ios small">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Copiar Resumen</span>
+              </button>
             </div>
 
-            <!-- Panel superior: Motion Graphics Donut + Timeline -->
+            <!-- Panel superior: Boletas detalladas + Donut SVG -->
             <div class="visual-analytics-grid">
-              <!-- Gráfico Donut SVG animado -->
-              <div class="analytics-card stagger-item">
-                <div class="card-mini-header">
-                  <h3>Composición del Ciclo</h3>
-                  <span id="donutBadge" class="mini-badge">3 Boletas</span>
-                </div>
-                <div class="donut-layout">
-                  <div class="donut-svg-wrap">
-                    <svg id="donutSvg" class="donut-svg" viewBox="0 0 180 180" aria-label="Gráfico de distribución de pagos">
-                      <circle class="donut-track" cx="90" cy="90" r="68"></circle>
-                      <g id="donutSegments" transform="rotate(-90 90 90)"></g>
-                    </svg>
-                    <div class="donut-center">
-                      <small id="donutCenterLabel">Total Ciclo</small>
-                      <strong id="donutCenterValue">S/ 0.00</strong>
-                    </div>
-                  </div>
-                  <ul id="donutLegend" class="donut-legend"></ul>
-                </div>
-              </div>
-
-              <!-- Timeline visual de fechas de pago -->
-              <div class="analytics-card stagger-item">
-                <div class="card-mini-header">
-                  <h3>Cronograma de Publicación y Vencimiento</h3>
-                  <span id="calendarBadge" class="mini-badge">Pregrado</span>
-                </div>
-                <div id="timelineContainer" class="timeline-track"></div>
-                <p id="timelineNote" class="timeline-footnote"></p>
-              </div>
-            </div>
-
-            <!-- Panel inferior: Boletas detalladas + Ficha financiera -->
-            <div class="results-columns">
               <!-- Columna izquierda: Tarjetas de Boletas -->
               <div class="boletas-panel stagger-item">
                 <h3 class="panel-heading">Detalle por Boleta</h3>
@@ -372,6 +390,40 @@
                 </div>
               </div>
 
+              <!-- Gráfico Donut SVG animado -->
+              <div class="analytics-card stagger-item">
+                <div class="card-mini-header">
+                  <h3>Composición del Ciclo</h3>
+                  <span id="donutBadge" class="mini-badge">3 Boletas</span>
+                </div>
+                <div class="donut-layout">
+                  <div class="donut-svg-wrap">
+                    <svg id="donutSvg" class="donut-svg" viewBox="0 0 180 180" aria-label="Gráfico de distribución de pagos">
+                      <circle class="donut-track" cx="90" cy="90" r="68"></circle>
+                      <g id="donutSegments" transform="rotate(-90 90 90)"></g>
+                    </svg>
+                    <div class="donut-center">
+                      <small id="donutCenterLabel">Total Ciclo</small>
+                      <strong id="donutCenterValue">S/ 0.00</strong>
+                    </div>
+                  </div>
+                  <ul id="donutLegend" class="donut-legend"></ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel inferior: Timeline + Ficha financiera -->
+            <div class="results-columns">
+              <!-- Timeline visual de fechas de pago -->
+              <div class="analytics-card stagger-item">
+                <div class="card-mini-header">
+                  <h3>Cronograma de Publicación y Vencimiento</h3>
+                  <span id="calendarBadge" class="mini-badge">Pregrado</span>
+                </div>
+                <div id="timelineContainer" class="timeline-track"></div>
+                <p id="timelineNote" class="timeline-footnote"></p>
+              </div>
+
               <!-- Columna derecha: Ficha financiera -->
               <div class="summary-panel stagger-item">
                 <h3 class="panel-heading">Detalle Financiero</h3>
@@ -380,23 +432,15 @@
               </div>
             </div>
 
-            <!-- Pie de resultados + Copiar texto -->
+            <!-- Pie de resultados -->
             <div class="results-footer stagger-item">
               <div class="warning-callout">
                 <strong>IMPORTANTE:</strong> La información mostrada es referencial. La cuota 1 no genera recargos por moras ni gastos administrativos; los pagos fuera de fecha en las cuotas siguientes sí generan intereses moratorios y gastos administrativos. Consulta información oficial en <a href="https://explora.upc.edu.pe/" target="_blank" rel="noopener noreferrer">explora.upc.edu.pe</a>.
               </div>
-              <div class="results-actions-meta">
-                <span id="timestampLabel" class="timestamp-text"></span>
-                <button type="button" id="copyResultBtn" class="btn-copy-ios">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                  </svg>
-                  <span>Copiar Resumen</span>
-                </button>
-              </div>
             </div>
           </div>
+            </div><!-- /.sim-results-col -->
+          </div><!-- /.sim-dashboard-grid -->
         </section>
 
         <!-- ==================== VISTA 2: BUSCADOR DE CURSOS ==================== -->
@@ -424,10 +468,11 @@
               <input
                 type="text"
                 id="courseSearchInput"
-                class="course-search-input"
+                class="course-search-input with-kbd"
                 placeholder="Ej: 1AAD0170, Cálculo, Finanzas, 1FIS0285..."
                 autocomplete="off"
               />
+              <kbd id="courseKbdHint" class="kbd-shortcut" aria-hidden="true">Ctrl+F</kbd>
               <button type="button" id="clearCourseSearchBtn" class="clear-input-btn hidden" aria-label="Limpiar búsqueda de curso">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                   <line x1="18" y1="6" x2="6" y2="18"></line>
