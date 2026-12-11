@@ -1261,61 +1261,6 @@ window.CURSOS_DATA = [
     requestAnimationFrame(step);
   }
 
-  function renderDonutChart(segmentsGroupEl, legendEl, centerValEl, items, totalDisplay) {
-    if (!segmentsGroupEl || !legendEl) return;
-    const r = 68;
-    const circumference = 2 * Math.PI * r;
-    const validItems = items.filter((it) => it.value > 0);
-    const sumValues = validItems.reduce((acc, it) => acc + it.value, 0) || 1;
-
-    segmentsGroupEl.innerHTML = "";
-    legendEl.innerHTML = "";
-
-    let cumulativeOffset = 0;
-
-    validItems.forEach((item) => {
-      const fraction = item.value / sumValues;
-      const segLength = fraction * circumference;
-      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      circle.setAttribute("class", "donut-segment");
-      circle.setAttribute("cx", "90");
-      circle.setAttribute("cy", "90");
-      circle.setAttribute("r", String(r));
-      circle.setAttribute("stroke", item.color);
-      circle.setAttribute("stroke-dasharray", `${segLength} ${circumference}`);
-      circle.setAttribute("stroke-dashoffset", String(circumference));
-
-      const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
-      title.textContent = `${item.label}: ${formatMoney(item.value)}`;
-      circle.appendChild(title);
-
-      segmentsGroupEl.appendChild(circle);
-
-      const targetOffset = -cumulativeOffset;
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          circle.setAttribute("stroke-dashoffset", String(targetOffset));
-        });
-      });
-
-      cumulativeOffset += segLength;
-
-      const li = document.createElement("li");
-      li.innerHTML = `
-        <span class="legend-left">
-          <span class="legend-swatch" style="background:${item.color}"></span>
-          <span>${escapeHtml(item.label)}</span>
-        </span>
-        <span class="legend-val">${formatMoney(item.value)}</span>
-      `;
-      legendEl.appendChild(li);
-    });
-
-    if (centerValEl) {
-      animateValue(centerValEl, totalDisplay, 680);
-    }
-  }
-
   // ==================== ESTADO GLOBAL ====================
   const state = {
     view: "simulador",
@@ -1374,13 +1319,7 @@ window.CURSOS_DATA = [
 
     resultsPlaceholder: document.getElementById("resultsPlaceholder"),
     resultsSection: document.getElementById("resultsSection"),
-    donutBadge: document.getElementById("donutBadge"),
-    donutSegments: document.getElementById("donutSegments"),
-    donutCenterLabel: document.getElementById("donutCenterLabel"),
-    donutCenterValue: document.getElementById("donutCenterValue"),
-    donutLegend: document.getElementById("donutLegend"),
     calendarBadge: document.getElementById("calendarBadge"),
-    timelineContainer: document.getElementById("timelineContainer"),
     timelineNote: document.getElementById("timelineNote"),
     boletasList: document.getElementById("boletasList"),
     overpaymentNotice: document.getElementById("overpaymentNotice"),
@@ -1810,38 +1749,12 @@ window.CURSOS_DATA = [
       el.style.animation = "";
     });
 
-    // 1. Donut SVG
-    els.donutBadge.textContent = "3 Boletas";
-    els.donutCenterLabel.textContent = res.pagoExceso > 0 ? "Total Boleta 1" : "Total Ciclo";
-
-    const donutItems = [
-      { label: "Matrícula", value: res.matricula, color: "#1c1c1e" },
-      { label: "Cuota 1 (B1)", value: res.cuota1, color: "#d31010" },
-      { label: "Boleta 2 (B2)", value: res.b2, color: "#2563eb" },
-      { label: "Boleta 3 (B3)", value: res.b3, color: "#0d9488" }
-    ];
-    renderDonutChart(els.donutSegments, els.donutLegend, els.donutCenterValue, donutItems, res.totalCronograma);
-
-    // 2. Timeline de fechas oficiales
+    // 1. Etiqueta de calendario y nota al pie
     els.calendarBadge.textContent = res.modInfo.calendario === "pregrado" ? "Pregrado" : "EPE";
-    els.timelineContainer.innerHTML = res.cal.boletas
-      .map(
-        (b, i) => `
-      <div class="timeline-step tl-step-${i + 1}">
-        <div class="tl-dot">${b.codigo}</div>
-        <div class="tl-dates">
-          <strong>Vence: ${b.vencimiento}</strong>
-          <span>Publicación: ${b.publicacion}</span>
-        </div>
-        ${b.sinMora ? `<span class="tl-badge-ok">Sin mora ni gastos adm.</span>` : ""}
-      </div>
-    `
-      )
-      .join("");
     els.timelineNote.textContent = `${res.cal.nombre} · ${res.cal.notaCuota1}`;
 
-    // 3. Tarjetas detalladas de boletas con barras de proporción animadas
-    const b1Desc = `Vence ${res.cal.boletas[0].vencimiento} · Matrícula (${formatMoney(res.matricula)}) + Cuota 1 (${formatMoney(res.cuota1)})`;
+    // 2. Tarjetas detalladas de boletas con barras de proporción animadas
+    const b1Desc = `Vence ${res.cal.boletas[0].vencimiento} · Pub. ${res.cal.boletas[0].publicacion} · Matrícula (${formatMoney(res.matricula)}) + Cuota 1 (${formatMoney(res.cuota1)})`;
     const b2Desc = `Vence ${res.cal.boletas[1].vencimiento} · Publicación ${res.cal.boletas[1].publicacion}`;
     const b3Desc = `Vence ${res.cal.boletas[2].vencimiento} · Publicación ${res.cal.boletas[2].publicacion}`;
     const denom = res.totalCronograma > 0 ? res.totalCronograma : 1;
@@ -1852,7 +1765,10 @@ window.CURSOS_DATA = [
     els.boletasList.innerHTML = `
       <div class="boleta-row">
         <div class="boleta-info">
-          <strong>Boleta 1 (B1)</strong>
+          <div class="boleta-title-row">
+            <strong>Boleta 1 (B1)</strong>
+            <span class="boleta-mora-pill">Sin mora ni gastos adm.</span>
+          </div>
           <small>${escapeHtml(b1Desc)}</small>
           <div class="boleta-progress-track"><div class="boleta-progress-fill" data-scale="${p1.toFixed(4)}" style="background:#d31010;"></div></div>
         </div>
@@ -1911,9 +1827,9 @@ window.CURSOS_DATA = [
       <div class="kv-row"><span class="kv-label">Categoría</span><span class="kv-value">${escapeHtml(res.cat.label)}</span></div>
       <div class="kv-row"><span class="kv-label">Carga académica</span><span class="kv-value">${escapeHtml(res.cargaTexto)}</span></div>
       <div class="kv-row"><span class="kv-label">Costo por crédito</span><span class="kv-value">${escapeHtml(res.costoCredTexto)}</span></div>
-      <div class="kv-row"><span class="kv-label">Derecho de matrícula</span><span class="kv-value">${formatMoney(res.matricula)}</span></div>
+      <div class="kv-row"><span class="kv-label">Matrícula</span><span class="kv-value">${formatMoney(res.matricula)}</span></div>
       <div class="kv-row"><span class="kv-label">Total pensión</span><span class="kv-value">${formatMoney(res.totalPension)}</span></div>
-      <div class="kv-row highlight"><span class="kv-label">Total del ciclo (Mat. + Pensión)</span><span class="kv-value">${formatMoney(realTotalCiclo)}</span></div>
+      <div class="kv-row highlight"><span class="kv-label">Total</span><span class="kv-value">${formatMoney(realTotalCiclo)}</span></div>
     `;
 
     // Notas de resolución
@@ -2064,7 +1980,13 @@ window.CURSOS_DATA = [
           <article class="course-card" style="animation-delay:${delay}ms">
             <div>
               <div class="course-card-top">
-                <span class="course-code-badge">${highlightMatch(cod, state.courseQuery)}</span>
+                <button type="button" class="course-code-badge" data-copy-code="${escapeHtml(cod)}" title="Clic para copiar el código ${escapeHtml(cod)}" aria-label="Copiar código ${escapeHtml(cod)}">
+                  <span class="code-text">${highlightMatch(cod, state.courseQuery)}</span>
+                  <svg class="code-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </button>
                 <span class="course-period-tag ${badgeClass}">${badgeLabel}</span>
               </div>
               <h3 class="course-title-text">${highlightMatch(nom, state.courseQuery)}</h3>
@@ -2080,6 +2002,16 @@ window.CURSOS_DATA = [
         `;
       })
       .join("");
+
+    els.courseResultsGrid.querySelectorAll(".course-code-badge").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const code = btn.dataset.copyCode;
+        navigator.clipboard?.writeText(code);
+        btn.classList.add("copied");
+        showToast(`Código copiado: ${code}`, "success");
+        setTimeout(() => btn.classList.remove("copied"), 1400);
+      });
+    });
 
     els.courseResultsGrid.querySelectorAll(".copy-course-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2153,7 +2085,26 @@ window.CURSOS_DATA = [
           }
         }
       } else if (e.key === "Escape") {
-        els.careerDropdown.classList.add("hidden");
+        if (state.view === "cursos") {
+          if (state.courseQuery || els.courseSearchInput.value) {
+            state.courseQuery = "";
+            els.courseSearchInput.value = "";
+            state.courseVisibleLimit = 40;
+            renderCoursesList();
+          }
+        } else {
+          if (els.careerInput.value || state.selectedCareer) {
+            state.selectedCareer = null;
+            els.careerInput.value = "";
+            els.clearCareerBtn.classList.add("hidden");
+            if (els.careerKbdHint) els.careerKbdHint.classList.remove("hidden");
+            els.careerStatusBadge.classList.add("hidden");
+            resetCategorySelect();
+            els.resultsSection.classList.add("hidden");
+            if (els.resultsPlaceholder) els.resultsPlaceholder.classList.remove("hidden");
+          }
+          els.careerDropdown.classList.add("hidden");
+        }
       }
     });
 

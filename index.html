@@ -358,11 +358,14 @@
               </button>
             </div>
 
-            <!-- Panel superior: Boletas detalladas + Donut SVG -->
-            <div class="visual-analytics-grid">
-              <!-- Columna izquierda: Tarjetas de Boletas -->
-              <div class="boletas-panel stagger-item">
-                <h3 class="panel-heading">Detalle por Boleta</h3>
+            <!-- Panel principal de resultados en 2 columnas: Cronograma de Pagos + Detalle Financiero -->
+            <div class="results-main-grid">
+              <!-- Columna izquierda: Cronograma de Pagos (Boletas B1, B2, B3 y Total) -->
+              <div class="schedule-col stagger-item">
+                <div class="section-heading-bar">
+                  <h3 class="section-heading-red">CRONOGRAMA DE PAGOS</h3>
+                  <span id="calendarBadge" class="mini-badge">Pregrado</span>
+                </div>
                 <div id="boletasList" class="boletas-stack"></div>
 
                 <!-- Alerta animada de Pago en Exceso -->
@@ -387,47 +390,19 @@
                     </a>
                   </div>
                 </div>
-              </div>
 
-              <!-- Gráfico Donut SVG animado -->
-              <div class="analytics-card stagger-item">
-                <div class="card-mini-header">
-                  <h3>Composición del Ciclo</h3>
-                  <span id="donutBadge" class="mini-badge">3 Boletas</span>
-                </div>
-                <div class="donut-layout">
-                  <div class="donut-svg-wrap">
-                    <svg id="donutSvg" class="donut-svg" viewBox="0 0 180 180" aria-label="Gráfico de distribución de pagos">
-                      <circle class="donut-track" cx="90" cy="90" r="68"></circle>
-                      <g id="donutSegments" transform="rotate(-90 90 90)"></g>
-                    </svg>
-                    <div class="donut-center">
-                      <small id="donutCenterLabel">Total Ciclo</small>
-                      <strong id="donutCenterValue">S/ 0.00</strong>
-                    </div>
-                  </div>
-                  <ul id="donutLegend" class="donut-legend"></ul>
-                </div>
-              </div>
-            </div>
-
-            <!-- Panel inferior: Timeline + Ficha financiera -->
-            <div class="results-columns">
-              <!-- Timeline visual de fechas de pago -->
-              <div class="analytics-card stagger-item">
-                <div class="card-mini-header">
-                  <h3>Cronograma de Publicación y Vencimiento</h3>
-                  <span id="calendarBadge" class="mini-badge">Pregrado</span>
-                </div>
-                <div id="timelineContainer" class="timeline-track"></div>
                 <p id="timelineNote" class="timeline-footnote"></p>
               </div>
 
-              <!-- Columna derecha: Ficha financiera -->
-              <div class="summary-panel stagger-item">
-                <h3 class="panel-heading">Detalle Financiero</h3>
-                <div id="financialSummaryList" class="summary-kv-list"></div>
-                <div id="resolutionNotesBox" class="resolution-notes hidden"></div>
+              <!-- Columna derecha: Detalle Financiero -->
+              <div class="detail-col stagger-item">
+                <div class="section-heading-bar">
+                  <h3 class="section-heading-red">DETALLE FINANCIERO</h3>
+                </div>
+                <div class="summary-panel">
+                  <div id="financialSummaryList" class="summary-kv-list"></div>
+                  <div id="resolutionNotesBox" class="resolution-notes hidden"></div>
+                </div>
               </div>
             </div>
 
