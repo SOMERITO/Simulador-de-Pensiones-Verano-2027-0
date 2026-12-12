@@ -37,7 +37,7 @@ window.SIMULADOR_DATA = (function () {
   };
 
   const NOTA_PRONABEC =
-    "DAF-472-2024: Los beneficiarios Pronabec activos podrán realizar el pago en base a la categoría H5, siempre y cuando hayan sido beneficiarios activos en la matrícula del periodo 2026-02.";
+    "Los beneficiarios Pronabec activos podrán realizar el pago en base a la categoría H5, siempre y cuando hayan sido beneficiarios activos en la matrícula del periodo 2026-02.";
 
   // Tablas de categorías de Pregrado Regular (DAF-375-2026) — cuota1 = 1.2 créditos
   const TABLAS_PREGRADO = {
@@ -630,6 +630,7 @@ window.CURSOS_DATA = [
   ["202701", "COMPUTACION E INFORMATICA", "1ASI0720", "Diseño y Patrones de Software"],
   ["202701", "COMPUTACION E INFORMATICA", "1ASI0771", "Diseño y Patrones de Software"],
   ["202701", "COMPUTACION E INFORMATICA", "1ASI0772", "Arquitectura de Computadoras"],
+
   ["202701", "COMPUTACION E INFORMATICA", "1ASI0780", "Fundamentos en Programación"],
   ["202701", "COMPUTACION E INFORMATICA", "1ASI0781", "Programación Orientada a Objetos"],
   ["202701", "COMPUTACION E INFORMATICA", "1ASI0787", "Base de Datos"],
@@ -1348,6 +1349,7 @@ window.CURSOS_DATA = [
     loadMoreCoursesBtn: document.getElementById("loadMoreCoursesBtn")
   };
 
+
   // ==================== NAVEGACIÓN PRINCIPAL ====================
   function switchView(viewName) {
     state.view = viewName;
@@ -1384,7 +1386,7 @@ window.CURSOS_DATA = [
     } else {
       const mod = DATA.MODALIDADES[state.modality];
       els.appTitle.textContent = "Simulador de Pensiones";
-      els.appSubtitle.textContent = `${mod.nombre} · Resolución ${mod.resolucion}`;
+      els.appSubtitle.textContent = `${mod.nombre} · Verano 2027-0`;
     }
   }
 
@@ -1871,7 +1873,7 @@ window.CURSOS_DATA = [
 
     state.lastCalculationText = [
       `SIMULADOR DE PENSIONES UPC - VERANO 2027-0`,
-      `Modalidad: ${res.modInfo.nombre} (${res.modInfo.resolucion})`,
+      `Modalidad: ${res.modInfo.nombre}`,
       `Carrera: ${res.career.nombre} (${res.career.codigo})`,
       `Categoría: ${res.cat.label} | Carga: ${res.cargaTexto}`,
       `Matrícula: ${formatMoney(res.matricula)} | Pensión: ${formatMoney(res.totalPension)}`,
